@@ -108,7 +108,7 @@ def chain_links(IL, IR):
     prv[ok_l] = torch.where(IR[IL[ok_l]] == ar[ok_l], IL[ok_l], -1)
     return nxt, prv
 
-def tsc17(IL, IR, PR=None, min_length=1):
+def tsc17_allc(IL, IR, PR=None, min_length=1):
     """
     Vectorized all-chain set via pointer jumping (O(n log n) work, GPU-friendly).
 
@@ -518,28 +518,3 @@ def rank_tsc20_chains(ts, ls, C, theta=40.0, znorm=False):
 
     order = torch.argsort(sig, descending=True, stable=True).tolist()
     return [chains[k] for k in order], sig[order], div[order]
-
-"""#Demo Code"""
-
-ts = torch.randn(3, 2000) # D x T
-PL, IL, PR, IR = left_right_matrix_profile(ts, ls=100)
-inns = compute_inns(ts,ls=100)
-all_chains = tsc22_allc(IL,inns)
-
-
-chain = tsc17(IL, IR,min_length=0)
-import numpy as np
-
-chain_length = np.array([len(x) for x in chain[0]])
-
-chains = tsc20_allc(IL)
-
-s = rank_tsc20_chains(ts, ls=100, C=chains)
-
-s[2]
-
-c = rank_tsc22_chains(ts, ls=100, C=all_chains)
-
-import matplotlib.pyplot as plt
-
-plt.plot(c[2])
